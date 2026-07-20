@@ -15,10 +15,13 @@ function hide() {
     canvas.style.cursor = "none"
 }
 
-const rocket = new Image(24, 32); // creates image
-const rocks = new Array(5);
-const randomx = new Array(5);
-const randomy = new Array(5);
+const rocket = new Image(24, 32); // creates rocket image
+const rocks = new Array(5); // creates rock
+const rockx = new Array(5); // x coordinate for rock
+const rocky = new Array(5); // y coordinate for rock
+const targetx = new Array(5); // next x coordinate for rock
+const targety = new Array(5); // next y coordinate for rock
+const rockspeed = new Array(5); // rocks speed to tarvel from on position to another
 
 for (let i = 0; i < 5; i++) { //for all rocks image creation and location
     rocks[i] = new Image(100, 100);
@@ -40,14 +43,14 @@ function random(min, max) {
 }
 
 for (let i = 0; i < 5; i++) { //this is used so value of x and y doesn't change every frame
-    randomx[i] = random(0, (canvas.width - 36));
-    randomy[i] = random(0, (canvas.height - 36));
+    rockx[i] = random(0, (canvas.width - 36));
+    rocky[i] = random(0, (canvas.height - 36));
 }
 
 
 function drawRocks() { //drawing 5 rocks 
     for (let i = 0; i < 5; i++) {
-        ctx.drawImage(rocks[i], randomx[i], randomy[i], 36, 36);
+        ctx.drawImage(rocks[i], rockx[i], rocky[i], 36, 36);
     }
 }
 
@@ -65,7 +68,52 @@ function render() {
     drawRocks();
 }
 
+function assignTarget(value) {
+    targetx[value] = random(0, (canvas.width - 36));
+    targety[value] = random(0, (canvas.height - 36));
+}
+
+for (i = 0; i < 5; i++) {
+    assignTarget(i);
+}
+
+function movingspeed(index) {
+    rockspeed[index] = random(1, 4);
+    return rockspeed[index];
+}
+
+for (i = 0; i < 5; i++) {
+    movingspeed(i);
+}
+
+function moving(xy, target, index) {
+    if (Math.abs(xy - target) < rockspeed[index]) {
+        xy = target;
+    }
+
+    if (xy < target) {
+        xy += rockspeed[index];
+    }
+    else if (xy > target) {
+        xy -= rockspeed[index];
+    }
+    return xy;
+}
+
+function update() {
+    for (i = 0; i < 5; i++) {
+        rockx[i] = moving(rockx[i], targetx[i], i);
+        rocky[i] = moving(rocky[i], targety[i], i);
+
+        if (rockx[i] == targetx[i] && rocky[i] == targety[i]) {
+            assignTarget(i);
+            movingspeed(i);
+        }
+    }
+}
+
 function GameLoop() {
+    update();
     render();
 
     requestAnimationFrame(GameLoop);
