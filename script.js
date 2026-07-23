@@ -15,6 +15,9 @@ function hide() {
     canvas.style.cursor = "none"
 }
 
+let start = Date.now(); //timer start for the chasing rockets
+let collision = false;
+
 const rocket = new Image(24, 32); // creates rocket image
 const rocks = new Array(5); // creates rock
 const rockx = new Array(5); // x coordinate for rock
@@ -57,8 +60,10 @@ function drawRocks() { //drawing 5 rocks
 canvas.addEventListener("mousemove", Movement);
 
 function Movement(e) {
-    x = e.offsetX; //takes the posiyion fmouse relative to mouse
-    y = e.offsetY; //takes the posiyion fmouse relative to mouse
+    if (collision == false) {
+        x = e.offsetX; //takes the posiyion fmouse relative to mouse
+        y = e.offsetY; //takes the posiyion fmouse relative to mouse
+    }
 }
 
 function render() {
@@ -100,16 +105,57 @@ function moving(xy, target, index) {
     return xy;
 }
 
+let current;
+
+function chase() {
+    if (current - start >= 10000) {
+        for (i = 0; i < Math.floor(random(0, 5)); i++) {
+            let chasingRock = Math.floor(random(0, 5));
+
+            targetx[chasingRock] = x;
+            targety[chasingRock] = y;
+        }
+
+        start = Date.now();
+    }
+}
+
+let respawnstart;
+
+function checkCollision(index) {
+    if ((x + 24 > rockx[index]) && (x < rockx[index] + 36)
+        && (y + 32 > rocky[index]) && (y < rocky[index] + 36)) {
+        collision = true;
+        respawnstart = Date.now();
+    }
+}
+
 function update() {
     for (i = 0; i < 5; i++) {
         rockx[i] = moving(rockx[i], targetx[i], i);
         rocky[i] = moving(rocky[i], targety[i], i);
+
+        if (collision == false) {
+            checkCollision(i);
+        }
 
         if (rockx[i] == targetx[i] && rocky[i] == targety[i]) {
             assignTarget(i);
             movingspeed(i);
         }
     }
+    current = Date.now();
+
+    if (collision == true) {
+        x = canvas.width / 2;
+        y = canvas.height / 2;
+
+        if (current - respawnstart > 2000) {
+            collision = false;
+            respawnstart = Date.now();
+        }
+    }
+    chase();
 }
 
 function GameLoop() {
