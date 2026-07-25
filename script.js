@@ -48,7 +48,7 @@ rocket.src = "looks/Rocket.png";
 heart.src = "looks/heart.png";
 
 function drawRocket() {
-    ctx.drawImage(rocket, x, y, 30, 38);
+    ctx.drawImage(rocket, x, y, 24, 32);
 }
 
 function drawHearts() {
