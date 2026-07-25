@@ -1,5 +1,7 @@
 const menu = document.getElementById("start-menu"); // getting the elements from html
 const canvas = document.getElementById("game-object");
+const over = document.getElementById("game-over");
+const restart = document.getElementById("restart-button");
 
 canvas.width = window.innerWidth; //to resize 
 canvas.height = window.innerHeight; // to resize 
@@ -7,17 +9,24 @@ canvas.height = window.innerHeight; // to resize
 
 let x = canvas.width / 2; // to get the center
 let y = canvas.height / 2; // to get the center
+let start; //timer start for the chasing rockets
+let collision = false;
+let gameover = false;
+let lives = 3;
+let current; //refer to line 125
+let respawnstart; //intialized inside checkCollision 
 
 menu.addEventListener("click", hide);
 
 function hide() {
     menu.style.display = "none"
     canvas.style.cursor = "none"
+    requestAnimationFrame(GameLoop); //this is here so the game doesn't loop till 
+    start = Date.now();              //player clicks the same 
+    //same reason why start is there so the timer is accurate
 }
 
-let start = Date.now(); //timer start for the chasing rockets
-let collision = false;
-
+const heart = new Image(32, 32);
 const rocket = new Image(24, 32); // creates rocket image
 const rocks = new Array(5); // creates rock
 const rockx = new Array(5); // x coordinate for rock
@@ -36,9 +45,16 @@ const ctx = canvas.getContext("2d");
 
 rocket.addEventListener("load", drawRocket);
 rocket.src = "looks/Rocket.png";
+heart.src = "looks/heart.png";
 
 function drawRocket() {
-    ctx.drawImage(rocket, x, y, 24, 32);
+    ctx.drawImage(rocket, x, y, 30, 38);
+}
+
+function drawHearts() {
+    for (let i = 0; i < lives; i++) {
+        ctx.drawImage(heart, (i * 20), 0, 20, 20);
+    }
 }
 
 function random(min, max) {
@@ -69,6 +85,7 @@ function Movement(e) {
 function render() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+    drawHearts();
     drawRocket();
     drawRocks();
 }
@@ -105,8 +122,6 @@ function moving(xy, target, index) {
     return xy;
 }
 
-let current;
-
 function chase() {
     if (current - start >= 10000) {
         for (i = 0; i < Math.floor(random(0, 5)); i++) {
@@ -120,12 +135,11 @@ function chase() {
     }
 }
 
-let respawnstart;
-
 function checkCollision(index) {
     if ((x + 24 > rockx[index]) && (x < rockx[index] + 36)
         && (y + 32 > rocky[index]) && (y < rocky[index] + 36)) {
         collision = true;
+        lives--;
         respawnstart = Date.now();
     }
 }
@@ -154,6 +168,10 @@ function update() {
             collision = false;
             respawnstart = Date.now();
         }
+
+        if (lives <= 0) {
+            gameover = true;
+        }
     }
     chase();
 }
@@ -162,10 +180,27 @@ function GameLoop() {
     update();
     render();
 
+    if (gameover == true) {
+        over.style.display = "flex";
+        return;
+    }
+
     requestAnimationFrame(GameLoop);
 }
 
-requestAnimationFrame(GameLoop);
+function resetGame() {
+    x = canvas.width / 2;
+    y = canvas.height / 2;
+    start = Date.now();
+    collision = false;
+    gameover = false;
+    lives = 3;
+
+    over.style.display = "none";
+    requestAnimationFrame(GameLoop);
+}
+
+restart.addEventListener("click", resetGame);
 
 
 

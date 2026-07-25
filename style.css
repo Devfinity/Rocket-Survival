@@ -25,6 +25,10 @@ div {
     justify-content: center;
 }
 
+#game-over {
+    display: none;
+}
+
 #game-object {
     /* to fullscreen the canvas */
     display: block;
