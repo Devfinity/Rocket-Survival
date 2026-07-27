@@ -10,11 +10,14 @@ canvas.height = window.innerHeight; // to resize
 let x = canvas.width / 2; // to get the center
 let y = canvas.height / 2; // to get the center
 let start; //timer start for the chasing rockets
+let current; //refer to line 125
+let respawnstart; //intialized inside checkCollision 
+let lastRock; //for spawning new rocks
 let collision = false;
 let gameover = false;
 let lives = 3;
-let current; //refer to line 125
-let respawnstart; //intialized inside checkCollision 
+
+let rockCount = 5;
 
 menu.addEventListener("click", hide);
 
@@ -24,21 +27,56 @@ function hide() {
     requestAnimationFrame(GameLoop); //this is here so the game doesn't loop till 
     start = Date.now();              //player clicks the same 
     //same reason why start is there so the timer is accurate
+    lastRock = Date.now(); //tracking, so we know when to spawn new rock
 }
 
 const heart = new Image(32, 32);
 const rocket = new Image(24, 32); // creates rocket image
-const rocks = new Array(5); // creates rock
-const rockx = new Array(5); // x coordinate for rock
-const rocky = new Array(5); // y coordinate for rock
-const targetx = new Array(5); // next x coordinate for rock
-const targety = new Array(5); // next y coordinate for rock
-const rockspeed = new Array(5); // rocks speed to tarvel from on position to another
+const rocks = new Array(5); // creates rock 
+const rockx = []; // x coordinate for rock
+const rocky = []; // y coordinate for rock
+const targetx = []; // next x coordinate for rock
+const targety = []; // next y coordinate for rock
+const rockspeed = []; // rocks speed to tarvel from on position to another
+const rockImage = []; //used so rocks don't change 60 times per second
+//array = [] creating it this way makes it dynamic
 
 for (let i = 0; i < 5; i++) { //for all rocks image creation and location
     rocks[i] = new Image(100, 100);
 
     rocks[i].src = "looks/rock" + (i + 1) + ".png" //this is new "+"
+}
+
+function assignTarget(value) {
+    targetx[value] = random(0, (canvas.width - 36));
+    targety[value] = random(0, (canvas.height - 36));
+}
+
+for (i = 0; i < rockCount; i++) {
+    assignTarget(i);
+}
+
+function movingspeed(index) {
+    rockspeed[index] = random(1, 4);
+}
+
+for (i = 0; i < rockCount; i++) {
+    movingspeed(i);
+}
+
+function createRocks(index) {
+
+    rockImage[index] = rocks[Math.floor(random(0, 5))]; //makes so the rock know which image they are
+
+    rockx[index] = random(0, (canvas.width - 36)); //so x and y don't change every frame
+    rocky[index] = random(0, (canvas.height - 36));
+
+    assignTarget(index);
+    movingspeed(index);
+}
+
+for (let i = 0; i < rockCount; i++) {
+    createRocks(i);
 }
 
 const ctx = canvas.getContext("2d");
@@ -61,15 +99,9 @@ function random(min, max) {
     return Math.random() * (max - min) + min;
 }
 
-for (let i = 0; i < 5; i++) { //this is used so value of x and y doesn't change every frame
-    rockx[i] = random(0, (canvas.width - 36));
-    rocky[i] = random(0, (canvas.height - 36));
-}
-
-
-function drawRocks() { //drawing 5 rocks 
-    for (let i = 0; i < 5; i++) {
-        ctx.drawImage(rocks[i], rockx[i], rocky[i], 36, 36);
+function drawRocks() { //draws n number of rocks 
+    for (let i = 0; i < rockCount; i++) {
+        ctx.drawImage(rockImage[i], rockx[i], rocky[i], 36, 36);
     }
 }
 
@@ -88,24 +120,6 @@ function render() {
     drawHearts();
     drawRocket();
     drawRocks();
-}
-
-function assignTarget(value) {
-    targetx[value] = random(0, (canvas.width - 36));
-    targety[value] = random(0, (canvas.height - 36));
-}
-
-for (i = 0; i < 5; i++) {
-    assignTarget(i);
-}
-
-function movingspeed(index) {
-    rockspeed[index] = random(1, 4);
-    return rockspeed[index];
-}
-
-for (i = 0; i < 5; i++) {
-    movingspeed(i);
 }
 
 function moving(xy, target, index) {
@@ -145,7 +159,7 @@ function checkCollision(index) {
 }
 
 function update() {
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < rockCount; i++) {
         rockx[i] = moving(rockx[i], targetx[i], i);
         rocky[i] = moving(rocky[i], targety[i], i);
 
@@ -159,6 +173,12 @@ function update() {
         }
     }
     current = Date.now();
+
+    if (current - lastRock > 10000) {
+        createRocks(rockCount);
+        rockCount++;
+        lastRock = Date.now(); //starts
+    }
 
     if (collision == true) {
         x = canvas.width / 2;
