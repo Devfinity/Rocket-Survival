@@ -16,8 +16,10 @@ let lastRock; //for spawning new rocks
 let collision = false;
 let gameover = false;
 let lives = 3;
-
+let wave = 0; //handles dificulity
 let rockCount = 5;
+let oldrockCount = 0; //for dynamic rock spawning every wave
+
 
 menu.addEventListener("click", hide);
 
@@ -47,7 +49,7 @@ for (let i = 0; i < 5; i++) { //for all rocks image creation and location
     rocks[i].src = "looks/rock" + (i + 1) + ".png" //this is new "+"
 }
 
-function assignTarget(value) {
+function assignTarget(value) { //kept cause is being used to assign new loctions continously
     targetx[value] = random(0, (canvas.width - 36));
     targety[value] = random(0, (canvas.height - 36));
 }
@@ -56,7 +58,7 @@ for (i = 0; i < rockCount; i++) {
     assignTarget(i);
 }
 
-function movingspeed(index) {
+function movingspeed(index) { //kept cause is being used to assign new speed every new location
     rockspeed[index] = random(1, 4);
 }
 
@@ -138,8 +140,8 @@ function moving(xy, target, index) {
 
 function chase() {
     if (current - start >= 10000) {
-        for (i = 0; i < Math.floor(random(0, 5)); i++) {
-            let chasingRock = Math.floor(random(0, 5));
+        for (i = 0; i < Math.floor(random((0 + wave), (5 + wave))); i++) {
+            let chasingRock = Math.floor(random(0, rockCount));
 
             targetx[chasingRock] = x;
             targety[chasingRock] = y;
@@ -154,6 +156,7 @@ function checkCollision(index) {
         && (y + 32 > rocky[index]) && (y < rocky[index] + 36)) {
         collision = true;
         lives--;
+        canvas.style.cursor = "default"
         respawnstart = Date.now();
     }
 }
@@ -175,8 +178,14 @@ function update() {
     current = Date.now();
 
     if (current - lastRock > 10000) {
-        createRocks(rockCount);
-        rockCount++;
+        oldrockCount = rockCount;
+        wave++;
+        rockCount += Math.floor(random(0, (5 + wave)));
+
+        for (let i = oldrockCount; i < rockCount; i++) {
+            createRocks(i);
+        }
+
         lastRock = Date.now(); //starts
     }
 
@@ -185,6 +194,8 @@ function update() {
         y = canvas.height / 2;
 
         if (current - respawnstart > 2000) {
+            canvas.style.cursor = "none"
+
             collision = false;
             respawnstart = Date.now();
         }
@@ -216,6 +227,13 @@ function resetGame() {
     gameover = false;
     lives = 3;
 
+    rockCount = 5;
+    wave = 0;
+    oldrockCount = 0;
+    createRocks(rockCount); //creates them at few location again
+    lastRock = Date.now();
+
+    canvas.style.cursor = "none"
     over.style.display = "none";
     requestAnimationFrame(GameLoop);
 }
