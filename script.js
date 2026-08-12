@@ -2,6 +2,9 @@ const menu = document.getElementById("start-menu"); // getting the elements from
 const canvas = document.getElementById("game-object");
 const over = document.getElementById("game-over");
 const restart = document.getElementById("restart-button");
+const score = document.getElementById("Score");
+const highScore = document.getElementById("HighScore");
+const waveAlert = document.getElementById("Wave");
 
 canvas.width = window.innerWidth; //to resize 
 canvas.height = window.innerHeight; // to resize 
@@ -19,7 +22,9 @@ let lives = 3;
 let wave = 0; //handles dificulity
 let rockCount = 5;
 let oldrockCount = 0; //for dynamic rock spawning every wave
-
+let scoreStart;
+let scoreValue = 0;
+let highScoreValue = 0;
 
 menu.addEventListener("click", hide);
 
@@ -30,6 +35,13 @@ function hide() {
     start = Date.now();              //player clicks the same 
     //same reason why start is there so the timer is accurate
     lastRock = Date.now(); //tracking, so we know when to spawn new rock
+    scoreStart = Date.now();
+
+    waveAlert.textContent = "Wave: " + (wave + 1); // changes the wave showen number
+    waveAlert.style.display = "block";
+    setTimeout(() => { // "=>" means i want you to run this function
+        waveAlert.style.display = "none";
+    }, 1000);
 }
 
 const heart = new Image(32, 32);
@@ -162,6 +174,11 @@ function checkCollision(index) {
 }
 
 function update() {
+    current = Date.now();
+
+    scoreValue = Math.floor((current - scoreStart) / 1000);
+    score.textContent = "Score: " + scoreValue;
+
     for (i = 0; i < rockCount; i++) {
         rockx[i] = moving(rockx[i], targetx[i], i);
         rocky[i] = moving(rocky[i], targety[i], i);
@@ -175,12 +192,17 @@ function update() {
             movingspeed(i);
         }
     }
-    current = Date.now();
 
     if (current - lastRock > 10000) {
         oldrockCount = rockCount;
         wave++;
         rockCount += Math.floor(random(0, (5 + wave)));
+
+        waveAlert.textContent = "Wave: " + (wave + 1);
+        waveAlert.style.display = "block"; //shows the current wave
+        setTimeout(() => {
+            waveAlert.style.display = "none";
+        }, 1000);
 
         for (let i = oldrockCount; i < rockCount; i++) {
             createRocks(i);
@@ -213,6 +235,10 @@ function GameLoop() {
 
     if (gameover == true) {
         over.style.display = "flex";
+        if (scoreValue > highScoreValue) {
+            highScoreValue = scoreValue;
+            highScore.textContent = "High Score: " + highScoreValue;
+        }
         return;
     }
 
@@ -223,13 +249,17 @@ function resetGame() {
     x = canvas.width / 2;
     y = canvas.height / 2;
     start = Date.now();
+    scoreStart = Date.now();
     collision = false;
     gameover = false;
     lives = 3;
 
+
+
     rockCount = 5;
     wave = 0;
     oldrockCount = 0;
+    scoreValue = 0;
     createRocks(rockCount); //creates them at few location again
     lastRock = Date.now();
 

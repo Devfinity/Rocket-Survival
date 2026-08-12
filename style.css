@@ -35,3 +35,23 @@ div {
     width: 100vw;
     height: 100vh;
 }
+
+#Score {
+    position: absolute;
+    top: 15px;
+    left: 43%;
+}
+
+#HighScore {
+    position: absolute;
+    top: 15px;
+    right: 45%;
+}
+
+#Wave {
+    position: absolute;
+    display: none;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
