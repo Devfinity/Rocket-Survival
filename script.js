@@ -5,6 +5,11 @@ const restart = document.getElementById("restart-button");
 const score = document.getElementById("Score");
 const highScore = document.getElementById("HighScore");
 const waveAlert = document.getElementById("Wave");
+const overScore = document.getElementById("gameOverScore");
+const overHighScore = document.getElementById("gameOverHighScore");
+const overWave = document.getElementById("gameOverWave");
+const gamePause = document.getElementById("paused");
+const gameContinue = document.getElementById("resumeGame");
 
 canvas.width = window.innerWidth; //to resize 
 canvas.height = window.innerHeight; // to resize 
@@ -18,6 +23,7 @@ let respawnstart; //intialized inside checkCollision
 let lastRock; //for spawning new rocks
 let collision = false;
 let gameover = false;
+let pauseCheck = false;
 let lives = 3;
 let wave = 0; //handles dificulity
 let rockCount = 5;
@@ -29,6 +35,9 @@ let rocketx;
 let rockety;
 let rocketAngle = 0;
 let targettedRocketAngle = 0;
+let pauseStart;
+let resumeTime;
+let pauseTime;
 
 menu.addEventListener("click", hide);
 
@@ -58,6 +67,33 @@ const targety = []; // next y coordinate for rock
 const rockspeed = []; // rocks speed to tarvel from on position to another
 const rockImage = []; //used so rocks don't change 60 times per second
 //array = [] creating it this way makes it dynamic
+
+document.addEventListener("keydown", pauseGame);
+
+function pauseGame(e) {
+    if (e.key == "Escape") {
+        gamePause.style.display = "flex";
+        pauseCheck = true;
+        pauseStart = Date.now();
+    }
+}
+
+gameContinue.addEventListener("click", resumeGame);
+
+function resumeGame() {
+    gamePause.style.display = "none";
+    resumeTime = Date.now();
+    pauseCheck = false;
+
+    pauseTime = resumeTime - pauseStart;
+
+    scoreStart += pauseTime;
+    lastRock += pauseTime;
+    start += pauseTime;
+    respawnstart += pauseTime;
+
+    requestAnimationFrame(GameLoop);
+}
 
 for (let i = 0; i < 5; i++) { //for all rocks image creation and location
     rocks[i] = new Image(100, 100);
@@ -215,6 +251,7 @@ function update() {
 
     scoreValue = Math.floor((current - scoreStart) / 1000);
     score.textContent = "Score: " + scoreValue;
+    overScore.textContent = "Score: " + scoreValue;
 
     for (i = 0; i < rockCount; i++) {
         rockx[i] = moving(rockx[i], targetx[i], i);
@@ -247,7 +284,6 @@ function update() {
 
         lastRock = Date.now(); //starts
     }
-    //testing are we
     rotationOfRocket(targettedRocketAngle, rocketAngle);
 
     if (collision == true) {
@@ -274,14 +310,21 @@ function GameLoop() {
 
     if (gameover == true) {
         over.style.display = "flex";
+
+        score.style.display = "none";
+        highScore.style.display = "none";
         if (scoreValue > highScoreValue) {
             highScoreValue = scoreValue;
             highScore.textContent = "High Score: " + highScoreValue;
+            overHighScore.textContent = "High Score: " + highScoreValue;
         }
+        overWave.textContent = "Wave: " + (wave + 1);
         return;
     }
 
-    requestAnimationFrame(GameLoop);
+    if (!pauseCheck) {
+        requestAnimationFrame(GameLoop);
+    }
 }
 
 function resetGame() {
@@ -293,7 +336,8 @@ function resetGame() {
     gameover = false;
     lives = 3;
 
-
+    score.style.display = "flex";
+    highScore.style.display = "flex";
 
     rockCount = 5;
     wave = 0;
