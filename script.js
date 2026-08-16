@@ -25,6 +25,10 @@ let oldrockCount = 0; //for dynamic rock spawning every wave
 let scoreStart;
 let scoreValue = 0;
 let highScoreValue = 0;
+let rocketx;
+let rockety;
+let rocketAngle = 0;
+let targettedRocketAngle = 0;
 
 menu.addEventListener("click", hide);
 
@@ -100,7 +104,14 @@ rocket.src = "looks/Rocket.png";
 heart.src = "looks/heart.png";
 
 function drawRocket() {
-    ctx.drawImage(rocket, x, y, 24, 32);
+    ctx.save(); //saves the original canvas origin
+
+    ctx.translate(x + 12, y + 16); //changes the origin value of canvas
+    ctx.rotate(rocketAngle + (Math.PI / 2));
+
+    ctx.drawImage(rocket, -12, -16, 24, 32); //makes the rotated image
+
+    ctx.restore(); //puts the canvas to value of save()
 }
 
 function drawHearts() {
@@ -123,8 +134,18 @@ canvas.addEventListener("mousemove", Movement);
 
 function Movement(e) {
     if (collision == false) {
+        rocketx = x;
+        rockety = y;
+
         x = e.offsetX; //takes the posiyion fmouse relative to mouse
         y = e.offsetY; //takes the posiyion fmouse relative to mouse
+
+        let dx = x - rocketx;
+        let dy = y - rockety;
+
+        if (dx != 0 || dy != 0) {
+            targettedRocketAngle = Math.atan2(dy, dx); //calculates angle in radians
+        }
     }
 }
 
@@ -148,6 +169,22 @@ function moving(xy, target, index) {
         xy -= rockspeed[index];
     }
     return xy;
+}
+
+function rotationOfRocket(nextLocation, current) {
+    let difference = nextLocation - current;
+    difference = (difference + Math.PI) % (2 * Math.PI) - Math.PI; //findest the shorest
+    //of the circle, circle is the plane here, the rocket goes bongers with rotation otherwise
+
+    if (Math.abs(difference) < 0.1) {
+        rocketAngle = targettedRocketAngle;
+    }
+    else if (difference > 0) {
+        rocketAngle += 0.1;
+    }
+    else {
+        rocketAngle -= 0.1;
+    }
 }
 
 function chase() {
@@ -210,6 +247,8 @@ function update() {
 
         lastRock = Date.now(); //starts
     }
+    //testing are we
+    rotationOfRocket(targettedRocketAngle, rocketAngle);
 
     if (collision == true) {
         x = canvas.width / 2;
